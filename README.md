@@ -1,4 +1,4 @@
-# 📦 OhMyZip
+# 📦 OhMyShitZip
 
 > *Give every file a home.* / *给每一个文件一个家。*
 
@@ -81,7 +81,7 @@ This project is open-source and available under the MIT License.
 
 ---
 
-# 📦 OhMyZip
+# 📦 OhMyShitZip
 
 > *给每一个文件一个家。*
 

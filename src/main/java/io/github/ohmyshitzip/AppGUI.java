@@ -267,14 +267,12 @@ public class AppGUI extends JFrame {
                         ZipEntry zipEntry = new ZipEntry(entryName);
                         finalZos.putNextEntry(zipEntry);
 
-                        // 安全流拷贝（避免 Windows 文件锁死）
-                        try (InputStream is = Files.newInputStream(file)) {
-                            byte[] buffer = new byte[8192];
-                            int len;
-                            while ((len = is.read(buffer)) > 0) {
-                                finalZos.write(buffer, 0, len);
-                            }
-                        }
+                        // 真·嵌套：先把原文件 DEFLATE 压缩成一个完整的内层 ZIP（内存），
+                        // 再把该内层 ZIP 的字节写入外层条目。逐层解压均得到真正的压缩包。
+                        // 内层条目保留原始文件名（含真实后缀），便于二次解压还原。
+                        byte[] innerZipBytes = compressFileToInnerZip(file, originalFileName);
+                        finalZos.write(innerZipBytes);
+
                         finalZos.closeEntry();
                     } catch (Exception ex) {
                         log("[ERROR] 无法打包文件: " + relPath + " - " + ex.getMessage(), COLOR_ERROR);
@@ -307,6 +305,30 @@ public class AppGUI extends JFrame {
             updateProgress(100, "完成 ✔");
             SwingUtilities.invokeLater(() -> startButton.setEnabled(true));
         }
+    }
+
+    /**
+     * 辅助方法：把单个原始文件真正压缩成一个内层 ZIP 的字节数组（DEFLATE）。
+     * 外层 output.zip 中的 xxx.zip 条目即为本方法的返回值，是一个货真价实的压缩包，
+     * 再次解压即可得到原始文件，从而实现「套娃式」真嵌套压缩，而不是简单改名。
+     */
+    private byte[] compressFileToInnerZip(Path file, String innerEntryName) throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        try (ZipOutputStream innerZos = new ZipOutputStream(baos, StandardCharsets.UTF_8)) {
+            innerZos.setLevel(java.util.zip.Deflater.DEFAULT_COMPRESSION);
+            ZipEntry innerEntry = new ZipEntry(innerEntryName);
+            innerZos.putNextEntry(innerEntry);
+            // 安全流拷贝（避免 Windows 文件锁死）
+            try (InputStream is = Files.newInputStream(file)) {
+                byte[] buffer = new byte[8192];
+                int len;
+                while ((len = is.read(buffer)) > 0) {
+                    innerZos.write(buffer, 0, len);
+                }
+            }
+            innerZos.closeEntry();
+        }
+        return baos.toByteArray();
     }
 
     /**

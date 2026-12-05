@@ -27,7 +27,7 @@
 - Maven (if building from source).
 
 **Option 1: Run from Source (IntelliJ IDEA)**
-1. Clone the repository: `git clone https://github.com/your-username/ohmyshitzip.git`
+1. Clone the repository: `git clone https://github.com/12222as/ohmyshitzip.git`
 2. Open the project in IDEA.
 3. Locate `src/main/java/io/github/ohmyshitzip/Main.java`, right-click and select **Run 'Main.main()'**.
 
@@ -110,7 +110,7 @@ This project is open-source and available under the MIT License.
 - Maven（如需从源码构建）。
 
 **方式一：从源码运行 (IntelliJ IDEA)**
-1. 克隆仓库：`git clone https://github.com/your-username/ohmyshitzip.git`
+1. 克隆仓库：`git clone https://github.com/12222as/ohmyshitzip.git`
 2. 在 IDEA 中打开项目。
 3. 找到 `src/main/java/io/github/ohmyshitzip/Main.java`，右键点击并选择 **Run 'Main.main()'**。
 
